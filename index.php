@@ -1718,9 +1718,25 @@ $cacheVersion = time();
 
         <!-- Right Object Properties Drawer -->
         <aside class="dt-properties-drawer collapsed" id="object-properties-drawer">
+            <!-- 1-Line Mobile/Compact Summary Strip (Tap to expand full info) -->
+            <div class="dt-drawer-minibar" id="drawer-minibar" title="Tap to view full object information">
+                <div class="dt-minibar-content" id="drawer-minibar-content">
+                    <i class="ri-archive-line dt-minibar-icon" id="drawer-minibar-icon"></i>
+                    <span class="dt-minibar-text" id="drawer-minibar-text">Rack R-101 • 3 Tiers • 2,400 Units</span>
+                </div>
+                <div class="dt-minibar-actions">
+                    <span class="dt-minibar-badge"><i class="ri-arrow-up-s-line"></i> Full Info</span>
+                    <button type="button" class="dt-minibar-close" id="close-minibar-btn" title="Close Panel"><i class="ri-close-line"></i></button>
+                </div>
+            </div>
+
+            <!-- Full Expanded Drawer Header -->
             <div class="dt-drawer-header">
                 <span class="dt-drawer-title">Object Properties</span>
-                <button class="dt-drawer-close" id="close-properties-btn"><i class="ri-close-line"></i></button>
+                <div class="dt-drawer-header-actions">
+                    <button type="button" class="dt-drawer-minimize" id="minimize-properties-btn" title="Minimize to 1-line bar"><i class="ri-arrow-down-s-line"></i></button>
+                    <button type="button" class="dt-drawer-close" id="close-properties-btn" title="Close"><i class="ri-close-line"></i></button>
+                </div>
             </div>
             <div class="dt-drawer-body">
                 <div class="dt-prop-group">

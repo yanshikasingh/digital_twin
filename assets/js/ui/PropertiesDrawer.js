@@ -14,6 +14,7 @@ export class PropertiesDrawer {
         this.drawer = document.getElementById(drawerElementId);
         this.currentData = null;
         this.isEditing = false;
+        this.isMinimized = false;
         this.selectedSlot = null; // Currently inspected { floor, slot }
         this.onSaveCallback = null;
         this.onActionCallback = null;
@@ -22,13 +23,113 @@ export class PropertiesDrawer {
         this.slotHoverTimeout = null;
         this.activeHoverTarget = null;
 
-        this.initCloseButton();
+        this.initMinibarAndControls();
     }
 
-    initCloseButton() {
+    initMinibarAndControls() {
+        // Desktop / Header Close Button
         const closeBtn = document.getElementById('close-properties-btn');
         if (closeBtn) {
-            closeBtn.addEventListener('click', () => this.hide());
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.hide();
+            });
+        }
+
+        // Header Minimize Button (Shrink to 1-Line Bar)
+        const minimizeBtn = document.getElementById('minimize-properties-btn');
+        if (minimizeBtn) {
+            minimizeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.minimize();
+            });
+        }
+
+        // 1-Line Minibar Click -> Expand into Full Details
+        const minibar = document.getElementById('drawer-minibar');
+        if (minibar) {
+            minibar.addEventListener('click', (e) => {
+                if (e.target.closest('#close-minibar-btn')) return;
+                this.expand();
+            });
+        }
+
+        // Minibar Close 'X' Button -> Hide completely
+        const minibarClose = document.getElementById('close-minibar-btn');
+        if (minibarClose) {
+            minibarClose.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.hide();
+            });
+        }
+    }
+
+    updateMinibarSummary(data = {}, type = 'rack') {
+        const textEl = document.getElementById('drawer-minibar-text');
+        const iconEl = document.getElementById('drawer-minibar-icon');
+        if (!textEl) return;
+
+        let summary = '';
+        let iconClass = 'ri-information-line';
+
+        if (this.isWarehouseExtentMode) {
+            const dims = this.currentDimensions || { length: 38, width: 28, height: 8.5 };
+            const area = (dims.length * dims.width).toFixed(0);
+            summary = `📐 Warehouse: ${dims.length}m × ${dims.width}m (${area} m²) • H: ${dims.height}m`;
+            iconClass = 'ri-aspect-ratio-line';
+        } else if (type === 'cold_room') {
+            const temp = data.temp !== undefined ? data.temp : -4.1;
+            summary = `❄️ ${data.name || 'Cold Storage'} • Sensor: ${temp}°C • Optimal`;
+            iconClass = 'ri-temp-cold-line';
+        } else if (type === 'vehicle') {
+            summary = `🤖 ${data.name || 'AGV Robot'} • Battery: ${data.battery || '88%'} • Active`;
+            iconClass = 'ri-truck-line';
+        } else if (type === 'conveyor') {
+            summary = `🔄 ${data.name || 'Conveyor Loop'} • Speed: 1.2 m/s • Operational`;
+            iconClass = 'ri-repeat-2-line';
+        } else if (type === 'truck') {
+            summary = `🚛 ${data.name || 'Freight Truck'} • Dock 1 • Cargo: 1,200 Boxes`;
+            iconClass = 'ri-truck-fill';
+        } else if (type === 'workstation') {
+            summary = `🖥️ ${data.name || 'Workstation'} • ${data.zone || 'Packing Zone'}`;
+            iconClass = 'ri-computer-line';
+        } else if (type === 'worker') {
+            summary = `👷 ${data.name || 'Warehouse Specialist'} • ${data.status || 'Active'}`;
+            iconClass = 'ri-user-smile-line';
+        } else {
+            // Default Storage Rack
+            const tiers = data.numTiers || data.tiers || 3;
+            const cap = data.capacity || '2,400 Units';
+            summary = `📦 ${data.name || 'Storage Rack'} • ${tiers} Tiers • ${cap} • ${data.status || 'Active'}`;
+            iconClass = 'ri-archive-line';
+        }
+
+        textEl.textContent = summary;
+        if (iconEl) {
+            iconEl.className = `dt-minibar-icon ${iconClass}`;
+        }
+    }
+
+    minimize() {
+        if (!this.drawer) return;
+        this.drawer.classList.add('minimized');
+        this.drawer.classList.remove('collapsed');
+        this.isMinimized = true;
+    }
+
+    expand() {
+        if (!this.drawer) return;
+        this.drawer.classList.remove('minimized');
+        this.drawer.classList.remove('collapsed');
+        this.isMinimized = false;
+    }
+
+    hide() {
+        this.hideSlotHoverPopover(true);
+        if (this.drawer) {
+            this.drawer.classList.add('collapsed');
+            this.drawer.classList.remove('minimized');
+            this.isMinimized = false;
         }
     }
 
@@ -65,7 +166,22 @@ export class PropertiesDrawer {
         this.isWarehouseExtentMode = false;
         this.selectedSlot = null;
         this.renderViewMode();
-        this.drawer.classList.remove('collapsed');
+
+        const type = data.type || (data.name && data.name.toLowerCase().includes('agv') ? 'vehicle' :
+                     (data.name && data.name.toLowerCase().includes('conveyor') ? 'conveyor' :
+                     (data.name && data.name.toLowerCase().includes('truck') ? 'truck' :
+                     (data.name && data.name.toLowerCase().includes('chamber') ? 'cold_room' :
+                     (data.name && data.name.toLowerCase().includes('workstation') ? 'workstation' :
+                     (data.name && data.name.toLowerCase().includes('worker') ? 'worker' : 'rack'))))));
+
+        this.updateMinibarSummary(this.currentData, type);
+
+        // On mobile viewports, start in sleek 1-line minibar summary mode
+        if (window.innerWidth <= 768) {
+            this.minimize();
+        } else {
+            this.expand();
+        }
     }
 
     setEditMode(isEditMode) {
@@ -1611,7 +1727,13 @@ export class PropertiesDrawer {
         this.activeWarehouseCode = warehouseCode;
 
         this.renderWarehouseExtentView();
-        this.drawer.classList.remove('collapsed');
+        this.updateMinibarSummary(this.currentDimensions, 'extent');
+
+        if (window.innerWidth <= 768) {
+            this.minimize();
+        } else {
+            this.expand();
+        }
     }
 
     renderWarehouseExtentView() {
