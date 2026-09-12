@@ -1564,9 +1564,12 @@ export class SelectionManager {
                         <i class="ri-map-pin-line"></i> ${data.location || 'Bay Aisle'}
                     </div>
                 </div>
-                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-                    <span class="dt-hover-zone">${data.zone || 'Storage Zone'}</span>
-                    ${tempBadge}
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px;">
+                        <span class="dt-hover-zone">${data.zone || 'Storage Zone'}</span>
+                        ${tempBadge}
+                    </div>
+                    <button type="button" class="dt-hover-close-btn" id="dt-hover-card-close-btn" title="Close" style="background:rgba(0,0,0,0.05); border:none; color:#475569; font-size:18px; cursor:pointer; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; line-height:1;"><i class="ri-close-line"></i></button>
                 </div>
             </div>
 
@@ -1583,6 +1586,11 @@ export class SelectionManager {
                 <i class="ri-cursor-line"></i> Click rack to select & inspect 3D properties
             </div>
         `;
+
+        document.getElementById('dt-hover-card-close-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.hideHoverCard();
+        });
 
         this.hoverCard.style.display = 'block';
         this.updateHoverCardPosition(clientX, clientY);
@@ -1638,7 +1646,7 @@ export class SelectionManager {
                 }
 
                 if (targetInstance) {
-                    this.selectObject(targetInstance);
+                    this.selectObject(targetInstance, event.clientX, event.clientY);
                 } else if (this.drawer && boxData.product) {
                     this.deselectAll();
                     const prod = boxData.product;
@@ -1649,6 +1657,10 @@ export class SelectionManager {
                         location: `Floor ${boxData.floor || 1}, Bay ${boxData.slot || 1}`,
                         products: [prod]
                     }, this.isEditMode);
+                }
+
+                if (this.productCardsEnabled) {
+                    this.showBoxInspectCard(boxData, event.clientX, event.clientY);
                 }
 
                 if (window.UIToast) {
@@ -1670,7 +1682,7 @@ export class SelectionManager {
                         return;
                     }
                 }
-                this.selectObject(curr.userData.instance);
+                this.selectObject(curr.userData.instance, event.clientX, event.clientY);
                 return;
             }
         }
@@ -1679,7 +1691,7 @@ export class SelectionManager {
         this.deselectAll();
     }
 
-    selectObject(objectInstance) {
+    selectObject(objectInstance, clientX = 0, clientY = 0) {
         if (!objectInstance) return;
         if (objectInstance.constructor && objectInstance.constructor.name === 'WarehouseObject') {
             this.openWarehouseExtentEditor();
@@ -1694,8 +1706,18 @@ export class SelectionManager {
             }
         }
 
-        // Hide hover cards when selecting
-        this.hideHoverCard();
+        // On mobile or when product cards overlay is ON, display 3D product card overlay
+        const isRack = (objectInstance instanceof RackObject) ||
+                       (objectInstance.type === 'rack') ||
+                       (objectInstance.data && objectInstance.data.type === 'rack') ||
+                       (objectInstance.id && String(objectInstance.id).toLowerCase().includes('rack')) ||
+                       (typeof objectInstance.id === 'number' && objectInstance.id >= 101 && objectInstance.id <= 120);
+
+        if (this.productCardsEnabled && isRack) {
+            this.showHoverCard(objectInstance, clientX || (window.innerWidth / 2), clientY || (window.innerHeight / 2));
+        } else {
+            this.hideHoverCard();
+        }
         this.hideBoxInspectCard();
 
         // Always show the side panel (Properties Drawer) safely

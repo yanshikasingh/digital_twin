@@ -99,8 +99,21 @@ export class PropertiesDrawer {
         } else {
             // Default Storage Rack
             const tiers = data.numTiers || data.tiers || 3;
-            const cap = data.capacity || '2,400 Units';
-            summary = `📦 ${data.name || 'Storage Rack'} • ${tiers} Tiers • ${cap} • ${data.status || 'Active'}`;
+            let products = data.products;
+            if (!Array.isArray(products) || products.length === 0) {
+                let activeWhCode = 'WH-GEN-01';
+                try {
+                    const saved = localStorage.getItem('omnistock_active_warehouse');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.code) activeWhCode = parsed.code;
+                    }
+                } catch (e) {}
+                products = getProductsForRack(data.id || 101, activeWhCode);
+            }
+            const prodName = (products && products[0] && products[0].name) ? ` · ${products[0].name}` : '';
+            const prodCount = (products && products.length > 1) ? ` (+${products.length - 1} more)` : '';
+            summary = `📦 ${data.name || 'Storage Rack'}${prodName}${prodCount} • ${tiers} Tiers • ${data.status || 'Active'}`;
             iconClass = 'ri-archive-line';
         }
 
