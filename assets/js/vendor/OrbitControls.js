@@ -565,7 +565,9 @@
 
 			function handleTouchStartRotate( event ) {
 
-				if ( event.touches.length == 1 ) {
+				if ( !event.touches || event.touches.length === 0 || !event.touches[0] ) return;
+
+				if ( event.touches.length == 1 || !event.touches[1] ) {
 
 					rotateStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
 
@@ -581,7 +583,9 @@
 
 			function handleTouchStartPan( event ) {
 
-				if ( event.touches.length == 1 ) {
+				if ( !event.touches || event.touches.length === 0 || !event.touches[0] ) return;
+
+				if ( event.touches.length == 1 || !event.touches[1] ) {
 
 					panStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
 
@@ -596,6 +600,8 @@
 			}
 
 			function handleTouchStartDolly( event ) {
+
+				if ( !event.touches || event.touches.length < 2 || !event.touches[0] || !event.touches[1] ) return;
 
 				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
 				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
@@ -620,7 +626,9 @@
 
 			function handleTouchMoveRotate( event ) {
 
-				if ( event.touches.length == 1 ) {
+				if ( !event.touches || event.touches.length === 0 || !event.touches[0] ) return;
+
+				if ( event.touches.length == 1 || !event.touches[1] ) {
 
 					rotateEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
 
@@ -643,7 +651,9 @@
 
 			function handleTouchMovePan( event ) {
 
-				if ( event.touches.length == 1 ) {
+				if ( !event.touches || event.touches.length === 0 || !event.touches[0] ) return;
+
+				if ( event.touches.length == 1 || !event.touches[1] ) {
 
 					panEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
 
@@ -662,6 +672,8 @@
 			}
 
 			function handleTouchMoveDolly( event ) {
+
+				if ( !event.touches || event.touches.length < 2 || !event.touches[0] || !event.touches[1] ) return;
 
 				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
 				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
