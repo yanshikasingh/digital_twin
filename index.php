@@ -1717,7 +1717,7 @@ $cacheVersion = time();
         <!-- Right Object Properties Drawer -->
 
         <!-- Right Object Properties Drawer -->
-        <aside class="dt-properties-drawer" id="object-properties-drawer">
+        <aside class="dt-properties-drawer collapsed" id="object-properties-drawer">
             <div class="dt-drawer-header">
                 <span class="dt-drawer-title">Object Properties</span>
                 <button class="dt-drawer-close" id="close-properties-btn"><i class="ri-close-line"></i></button>
