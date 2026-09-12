@@ -1,0 +1,9 @@
+# Dependencies & Temporary Files
+temp/
+scratch/
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

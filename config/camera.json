@@ -1,0 +1,17 @@
+{
+  "perspective": {
+    "fov": 45,
+    "near": 0.1,
+    "far": 1000,
+    "defaultPosition": { "x": 60, "y": 80, "z": 60 },
+    "defaultTarget": { "x": 60, "y": 0, "z": 37.5 }
+  },
+  "orthographic": {
+    "near": 0.1,
+    "far": 1000,
+    "zoom": 1.0
+  },
+  "modes": ["perspective", "orthographic"],
+  "angles": ["top", "isometric", "free"],
+  "transitionDurationMs": 800
+}
