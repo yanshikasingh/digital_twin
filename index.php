@@ -2000,18 +2000,25 @@ $cacheVersion = time();
             const threeManager = new ThreeManager(viewport, canvas);
             const scene = threeManager.getScene();
             
-            const width = (viewport.clientWidth > 100) ? viewport.clientWidth : (window.innerWidth - 64);
-            const height = (viewport.clientHeight > 100) ? viewport.clientHeight : (window.innerHeight - 56);
+            const getViewportSize = () => {
+                const rect = viewport.getBoundingClientRect();
+                const isMobile = window.innerWidth <= 768;
+                const w = rect.width > 50 ? rect.width : (isMobile ? window.innerWidth : window.innerWidth - 64);
+                const h = rect.height > 50 ? rect.height : (isMobile ? (window.innerHeight - 106) : window.innerHeight - 56);
+                return { w: Math.max(100, Math.floor(w)), h: Math.max(100, Math.floor(h)) };
+            };
 
-            const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 1000);
+            const initSize = getViewportSize();
+            const camera = new THREE.PerspectiveCamera(32, initSize.w / initSize.h, 0.1, 1000);
             camera.position.set(14, 11, 15);
 
-            window.addEventListener('resize', () => {
-                const w = (viewport.clientWidth > 100) ? viewport.clientWidth : (window.innerWidth - 64);
-                const h = (viewport.clientHeight > 100) ? viewport.clientHeight : (window.innerHeight - 56);
-                camera.aspect = w / h;
+            const updateCameraAspect = () => {
+                const size = getViewportSize();
+                camera.aspect = size.w / size.h;
                 camera.updateProjectionMatrix();
-            });
+            };
+            window.addEventListener('resize', updateCameraAspect);
+            window.addEventListener('orientationchange', () => setTimeout(updateCameraAspect, 150));
 
             const cameraController = new CameraController(camera, threeManager.getRenderer().domElement);
             cameraController.focusOn({ x: -1, y: 1.2, z: 1 }, 13);

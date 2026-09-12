@@ -16,8 +16,15 @@ export class ThreeManager {
             throw new Error("Three.js engine failed to load. Please check vendor libraries.");
         }
 
-        const width = (this.container.clientWidth > 100) ? this.container.clientWidth : (window.innerWidth - 64);
-        const height = (this.container.clientHeight > 100) ? this.container.clientHeight : (window.innerHeight - 56);
+        const getDims = () => {
+            const rect = this.container.getBoundingClientRect();
+            const isMobile = window.innerWidth <= 768;
+            const w = rect.width > 50 ? rect.width : (isMobile ? window.innerWidth : window.innerWidth - 64);
+            const h = rect.height > 50 ? rect.height : (isMobile ? (window.innerHeight - 106) : window.innerHeight - 56);
+            return { w: Math.max(100, Math.floor(w)), h: Math.max(100, Math.floor(h)) };
+        };
+
+        const dims = getDims();
 
         // 1. Scene & Sky Environment Background Color (Soft Overcast Sky Blue matching reference image)
         this.scene = new THREE.Scene();
@@ -43,13 +50,13 @@ export class ThreeManager {
         }
 
         if (!this.renderer) {
-            const errorMsg = "WebGL is not supported or Hardware Acceleration is disabled in your browser. Please enable 'Use graphics acceleration when available' in Edge/Chrome Settings (under System and Performance) and reload.";
+            const errorMsg = "WebGL is not supported or Hardware Acceleration is disabled in your browser. Please enable 'Use graphics acceleration when available' in Settings and reload.";
             this.showWebGLError(errorMsg);
             throw new Error(errorMsg);
         }
 
         this.renderer.setClearColor(0xdde5ed, 1.0);
-        this.renderer.setSize(width, height);
+        this.renderer.setSize(dims.w, dims.h);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
         try {
@@ -66,8 +73,9 @@ export class ThreeManager {
         const sunLight = new THREE.DirectionalLight(0xffffff, 1.3);
         sunLight.position.set(45, 60, 35);
         sunLight.castShadow = true;
-        sunLight.shadow.mapSize.width = 2048;
-        sunLight.shadow.mapSize.height = 2048;
+        const shadowRes = (window.innerWidth <= 768) ? 1024 : 2048;
+        sunLight.shadow.mapSize.width = shadowRes;
+        sunLight.shadow.mapSize.height = shadowRes;
         sunLight.shadow.camera.near = 0.5;
         sunLight.shadow.camera.far = 180;
         const d = 50;
@@ -93,10 +101,13 @@ export class ThreeManager {
         this.scene.add(hemiLight);
 
         // Responsive Window Resize Handler
-        window.addEventListener('resize', () => {
-            const w = (this.container.clientWidth > 100) ? this.container.clientWidth : (window.innerWidth - 64);
-            const h = (this.container.clientHeight > 100) ? this.container.clientHeight : (window.innerHeight - 56);
-            this.renderer.setSize(w, h);
+        const handleResize = () => {
+            const currentDims = getDims();
+            this.renderer.setSize(currentDims.w, currentDims.h);
+        };
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(handleResize, 150);
         });
     }
 
