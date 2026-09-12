@@ -3324,34 +3324,43 @@ input[type="range"]:disabled::-webkit-slider-thumb {
         top: 52px !important;
         bottom: 54px !important;
         left: 0 !important;
-        width: min(290px, 80vw) !important;
-        max-width: 80vw !important;
+        width: min(280px, 75vw) !important;
+        max-width: 75vw !important;
         height: calc(100dvh - 52px - 54px) !important;
         border-radius: 0 12px 12px 0 !important;
         border-right: 1px solid var(--dt-border) !important;
         box-shadow: 10px 0 30px rgba(15, 23, 42, 0.35) !important;
         z-index: 200 !important;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
-    /* Right Properties Drawer on Mobile (Compact Slide-Over) */
+    .dt-sliding-sidebar.collapsed {
+        transform: translateX(-115%) !important;
+        pointer-events: none !important;
+    }
+
+    /* Right Properties Drawer on Mobile -> Compact Bottom Sheet (Top 60% of 3D Scene Remains Visible) */
     .dt-properties-drawer {
         position: fixed !important;
-        top: 52px !important;
-        bottom: 54px !important;
-        right: 0 !important;
-        left: auto !important;
-        width: min(310px, 84vw) !important;
-        max-width: 84vw !important;
-        height: calc(100dvh - 52px - 54px) !important;
-        max-height: calc(100dvh - 52px - 54px) !important;
-        border-radius: 12px 0 0 12px !important;
+        top: auto !important;
+        bottom: 60px !important;
+        left: 8px !important;
+        right: 8px !important;
+        width: auto !important;
+        max-width: calc(100vw - 16px) !important;
+        height: auto !important;
+        max-height: 42vh !important;
+        border-radius: 16px !important;
         border: 1px solid var(--dt-border) !important;
-        box-shadow: -10px 0 30px rgba(15, 23, 42, 0.35) !important;
+        box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.3) !important;
         z-index: 200 !important;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
     }
 
     .dt-properties-drawer.collapsed {
-        transform: translateX(100%) !important;
+        transform: translateY(calc(100% + 80px)) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
     }
 
     /* Floating Camera Controls on Mobile */
